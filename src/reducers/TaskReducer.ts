@@ -1,9 +1,10 @@
-import type { TaskAction } from "@/types/ReducerTypes/TaskAction"
-import type { TaskState } from "@/types/ReducerTypes/TaskState"
+import type { TaskAction } from "@/types/ReducerTypes/TaskReducer/TaskAction"
+import type { TaskState } from "@/types/ReducerTypes/TaskReducer/TaskState"
 import type { Task } from "@/types/Task";
 import { generateId } from "@/util/generateId";
+import { getTasks } from "@/util/getTask";
 
-export const taskReducer = (state: TaskState, action: TaskAction): TaskState => {
+export const TaskReducer = (state: TaskState, action: TaskAction): TaskState => {
     switch (action.type) {
         case 'ADD_TASK': {
             const now: string = new Date().toISOString();
@@ -40,9 +41,24 @@ export const taskReducer = (state: TaskState, action: TaskAction): TaskState => 
             return newState;
         }
 
-        case 'UPDATE_TASK_STATUS':
-            return state;
+        case 'UPDATE_TASK_STATUS': {
+            const newState = {
+                ...state,
+                tasks: state.tasks.map(task => task.id === action.payload.id ? {
+                    ...task,
+                    ...action.payload.updates,
+                    updatedAt: new Date().toISOString(),
+                    completedAt: action.payload.updates.status === 'DONE' ? new Date().toISOString() : task.completedAt,
+                } : task),
+            }
+            return newState;
+        }
+
         default:
             return state;
     }
 }
+
+export const getInitialTaskState = (): TaskState => ({
+    tasks: getTasks(),
+});
